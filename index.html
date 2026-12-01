@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Around KaMi Residences</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical neighbourhood directory, calm and exact
+   IDEA: a lobby directory board crossed with a compass, everything measured from KaMi's door
+   PICTURE: rings around KaMi, every place a dot at its real bearing and route distance
+   COLOUR and TYPE: deep teal band, white page, coral accent; status tags green, red, amber, grey; Plus Jakarta Sans
+   LAYOUT: teal band with title, figures and the ring chart; sticky filters; card grid */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1716);--ink:light-dark(#14211f,#e6eeec);--soft:light-dark(#5d6b68,#9fb0ac);--line:light-dark(#e3e8e7,#23312f);--card:light-dark(#ffffff,#121f1d);--band:#0f3b3a;--bandink:#eaf4f2;--acc:#ff5a3c;
+--yes:light-dark(#dff3e4,#1d3a26);--yesk:light-dark(#1d6b35,#9fe0b2);--no:light-dark(#fde4e1,#3e1f1b);--nok:light-dark(#a3281b,#ffb0a5);--mix:light-dark(#fdf1d3,#3a3017);--mixk:light-dark(#8a5d00,#f2cf7d);--unv:light-dark(#eef1f0,#1c2826);--unvk:light-dark(#5d6b68,#9fb0ac);--pet:light-dark(#dcecf7,#16303f);--petk:light-dark(#1d5a86,#9ccdf0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.hero{background:var(--band);color:var(--bandink)}
+.hero-in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;margin:0 0 14px;text-wrap:balance;font-weight:700}
+.lede{margin:0 0 22px;max-width:46ch;color:#c4dcd8}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.figs div{border-top:2px solid #2f6664;padding-top:8px}
+.figs b{display:block;font-size:clamp(24px,3vw,34px);line-height:1.1}
+.figs span{font-size:13px;color:#b6d2cd}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#c4dcd8}
+.legend b{font-weight:600;color:#fff}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.fig{position:relative;aspect-ratio:1/1;max-height:560px;width:100%}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.ring{fill:none;stroke:#2c5e5b}
+.ringt{fill:#8fb7b1;font-size:11px}
+.dot{cursor:pointer;transition:opacity .2s}
+.dot.off{opacity:.12}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px max(5vw,16px)}
+.bar-in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=search],select{font:inherit;font-size:16px;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);color:var(--ink)}
+input[type=search]{flex:1 1 220px}
+select{flex:0 1 auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font:inherit;font-size:14px;height:44px;padding:0 14px;border:0;background:var(--card);color:var(--ink);cursor:pointer;display:flex;gap:6px;align-items:center}
+.seg button[aria-pressed=true]{background:var(--band);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,.chip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chips{max-width:1240px;margin:10px auto 0;display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.chip{flex:none;font:inherit;font-size:14px;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{max-width:1240px;margin:18px auto 0;color:var(--soft);font-size:14px}
+main{padding:8px max(5vw,16px) 40px}
+.grid{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;scroll-margin-top:150px}
+.card.flash{box-shadow:0 0 0 3px var(--acc)}
+.card h3{margin:0;font-size:17px;line-height:1.3}
+.sub{font-size:13px;color:var(--soft)}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mode{border:1px solid var(--line);border-radius:10px;padding:6px 8px;line-height:1.25}
+.mode.on{border-color:var(--band);background:light-dark(#eef6f5,#15302e)}
+.mode svg{width:16px;height:16px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mode b{display:block;font-size:16px;white-space:nowrap}
+.mode span{font-size:13px;color:var(--soft);white-space:nowrap}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.t-yes{background:var(--yes);color:var(--yesk)}.t-no{background:var(--no);color:var(--nok)}.t-mixed{background:var(--mix);color:var(--mixk)}.t-unverified{background:var(--unv);color:var(--unvk)}.t-pet{background:var(--pet);color:var(--petk)}.t-petr{background:transparent;color:var(--petk);border:1px solid var(--pet)}.pet-note{color:var(--ink)}.pet-note .src{color:var(--soft)}
+.hrs{font:inherit;font-size:14px;font-weight:600;line-height:inherit;padding:5px 12px;cursor:pointer;border:1.5px solid currentColor;background:var(--unv);color:var(--unvk)}
+.hrs::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px;background:currentColor}
+.h-open{background:var(--yes);color:var(--yesk)}.h-soon{background:var(--mix);color:var(--mixk)}.h-closed{background:var(--no);color:var(--nok)}.h-unk{border-color:transparent}
+.mus{background:transparent;color:var(--soft);border:1px solid var(--line);font-size:12px;padding:2px 9px;align-self:center}
+.mus::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px;vertical-align:1px;background:var(--dc)}
+.mus.t-yes{--dc:var(--yesk)}.mus.t-no{--dc:var(--nok)}.mus.t-mixed{--dc:var(--mixk)}.mus.t-unverified{--dc:var(--unvk)}
+.note{margin:0;font-size:14px;color:var(--soft)}
+.links{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px}
+.links a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px;display:inline-flex;align-items:center}
+.links a:first-child{background:var(--band);color:#fff;border-color:var(--band)}
+.empty{max-width:1240px;margin:30px auto;color:var(--soft)}
+footer{border-top:1px solid var(--line);padding:24px max(5vw,16px) 40px;color:var(--soft);font-size:13px}
+footer div{max-width:1240px;margin:0 auto}
+footer p{margin:0 0 8px;max-width:90ch}
+@media(max-width:860px){.hero-in{grid-template-columns:minmax(0,1fr)}.fig{max-height:440px}}
+@media(max-width:600px){.figs b{font-size:24px}.seg button{padding:0 10px}}
+@media(prefers-reduced-motion:reduce){.dot{transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="hero band">
+ <div class="hero-in">
+  <div>
+   <h1>Everything around KaMi Residences</h1>
+   <p class="lede">Food, groceries, shops, gyms, vets and parks, measured along real streets from the KaMi entrance on Jalan Duta Kiara. Everything within about 3 km, plus malls, big stores, leisure, parks and pet places within a 15 minute drive. Pick how you travel, then filter.</p>
+   <div class="figs">
+    <div><b id="fTotal">1470</b><span>places listed</span></div>
+    <div><b id="fWalk">0</b><span>within a 10 min walk</span></div>
+    <div><b id="fYes">0</b><span>food spots with no pork</span></div>
+   </div>
+   <div class="legend"><span><i style="background:#57c27a"></i>open now <b id="lOpen"></b></span><span><i style="background:#f2b53b"></i>closes within 30 min <b id="lSoon"></b></span><span><i style="background:#ff6b57"></i>closed now <b id="lClosed"></b></span><span><i style="background:#9fb3af"></i>hours not listed <b id="lUnk"></b></span><span><i style="background:#fff"></i>KaMi</span><span id="lTime"></span></div>
+  </div>
+  <div class="fig" id="fig" aria-label="Map of places by direction and distance from KaMi"><svg id="rings" role="img"></svg></div>
+ </div>
+</header>
+
+<div class="bar">
+ <div class="bar-in">
+  <input type="search" id="q" placeholder="Search name or type" aria-label="Search">
+  <div class="seg" role="group" aria-label="Travel mode">
+   <button data-m="w" aria-pressed="true"><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="13" cy="4" r="2" fill="currentColor"/><path d="M10 21l2-6 3 3v3M9 12l2-4 4 2 2 3M11 8l-2 6" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round"/></svg>Walk</button>
+   <button data-m="b" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h5l3 8M10 8l2 8h-6"/></svg>Bike</button>
+   <button data-m="d" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 16v-4l2-5h12l2 5v4z"/><circle cx="8" cy="17" r="1.6"/><circle cx="16" cy="17" r="1.6"/></svg>Car</button>
+  </div>
+  <select id="mf" aria-label="Muslim friendly"><option value="all">Muslim friendly: all</option><option value="yes">Pork-free or halal only</option><option value="nopork">Hide places serving pork</option></select>
+  <select id="pf" aria-label="Pets"><option value="all">Pets: all</option><option value="yes">Pets allowed (any)</option><option value="leash">Leashed pets OK</option><option value="carry">Carrier, bag or stroller</option><option value="free">Dogs can roam off leash</option><option value="outdoor">Outdoor seating with pets</option><option value="indoor">Pets allowed inside</option></select>
+  <select id="tf" aria-label="Time limit"><option value="0">Any time</option><option value="5">Within 5 min</option><option value="10">Within 10 min</option><option value="15">Within 15 min</option><option value="20">Within 20 min</option><option value="30">Within 30 min</option></select>
+  <select id="of" aria-label="Opening hours"><option value="all">Open or closed</option><option value="open">Open now</option><option value="closed">Closed now</option></select>
+  <select id="af" aria-label="Area"><option value="">All areas</option></select>
+ </div>
+ <div class="chips" id="chips" role="group" aria-label="Category"></div>
+</div>
+
+<main>
+ <p class="count" id="count"></p>
+ <div class="grid" id="grid"></div>
+ <p class="empty" id="empty" hidden>Nothing matches these filters.</p>
+</main>
+
+<footer><div>
+ <p>Distances and times follow real streets and paths, routed on OpenStreetMap data through the FOSSGIS routing service (routing.openstreetmap.de) on 19 November 2026. Walking assumes about 5 km/h and cycling about 15 km/h. Car times are free-flowing traffic, so KL rush hour will be longer. Places in the same building share one routing point (within 40 m). "Directions" opens Google Maps with live times. A car time shows as "no route" where the router snapped the place onto a highway.</p>
+ <p>Pet rules: "Pets OK" with rule tags (leashed, carrier, bag or stroller, off leash, outdoor seating, inside) only appears where a source says so, and each card names the source: the SAYS pet-friendly malls guide, KL Lifestyle (Apr 2026), SAYS (2020), or Google reviews. "Conditions not stated" means a source says pets are welcome without saying how. Selangor reaffirmed its ban on pets inside malls in December 2025, so Selangor malls are marked no pets. Vets, pet shops, groomers and boarding are marked as pet businesses. Rules change, so check with the place before going.</p>
+ <p>Open and closed tags are worked out live from each place's weekly hours on Google Maps (read 19 November 2026), always in Kuala Lumpur time whatever clock your device is set to, and refresh every minute. "Closes soon" means within 30 minutes. Tap the tag to see today's full hours, tap again to go back. Public holiday, Ramadan and one-off closures are not included, except where Google already listed them for this week. "Hours not listed" means Google has no hours for the place.</p>
+ <p>Places, categories and Google links come from Google Maps. Muslim friendly means no pork on the menu: "yes" comes from a pork-free or halal statement in a food guide, a halal-certified chain, a vegetarian or mamak kitchen, or a place that serves no food. "Serves pork" comes from a non-halal label or pork dishes in Google reviews. Each card's note says which. Pet details are covered in the paragraph above. Photos are on each place's Google Maps page; this page cannot show outside images.</p>
+</div></footer>
+
+<script>
+{
+const KAMI_PID='ChIJrW6dJShJzDERc9OBAdx_qhw';
+const CATS=['Malls & markets','Groceries','Food & drink','Shopping','Services & health','Fitness, leisure & kids','Pets','Mosques'];
+const DOT={open:'#57c27a',soon:'#f2b53b',closed:'#ff6b57',unk:'#9fb3af'},RANK={closed:0,unk:1,soon:2,open:3};
+const MUS={yes:'No pork',no:'Serves pork',mixed:'Mixed tenants',unverified:'Halal unverified'};
+const ICON={w:'<svg viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="M10 21l2-6 3 3v3M9 12l2-4 4 2 2 3M11 8l-2 6"/></svg>',b:'<svg viewBox="0 0 24 24"><circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h5l3 8M10 8l2 8h-6"/></svg>',d:'<svg viewBox="0 0 24 24"><path d="M4 16v-4l2-5h12l2 5v4z"/><circle cx="8" cy="17" r="1.6"/><circle cx="16" cy="17" r="1.6"/></svg>'};
+const TRAVEL={w:'walking',b:'bicycling',d:'driving'};
+const S={m:'w',q:'',mf:'all',pf:'all',of:'all',tf:0,af:'',c:-1};
+let D=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtMin=m=>m==null?'no route':m<1?'<1 min':m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0');
+const fmtKm=k=>k==null?'':k<10?k.toFixed(2)+' km':k.toFixed(1)+' km';
+const gmaps=r=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.q)+(r.pid?'&query_place_id='+r.pid:'');
+const gdir=r=>'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent('KaMi Residences, Mont Kiara')+'&origin_place_id='+KAMI_PID+'&destination='+encodeURIComponent(r.q)+(r.pid?'&destination_place_id='+r.pid:'')+'&travelmode='+TRAVEL[S.m];
+const DOW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const KLF=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Kuala_Lumpur',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',weekday:'short',hourCycle:'h23'});
+let NOW=null;
+function klNow(){const p={};KLF.formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return{date:p.year+'-'+p.month+'-'+p.day,dow:DOW.indexOf(p.weekday),min:(+p.hour%24)*60+(+p.minute)}}
+function addDays(ds,k){const[y,m,d]=ds.split('-').map(Number);return new Date(Date.UTC(y,m-1,d+k)).toISOString().slice(0,10)}
+const dayIv=(r,k)=>{const dt=addDays(NOW.date,k);return(r.hx&&r.hx[dt])||r.h[(NOW.dow+k+7)%7]};
+function timeline(r){
+ const iv=[];for(let k=-1;k<=7;k++)for(const[s,e]of dayIv(r,k))iv.push([k*1440+s,k*1440+e]);
+ iv.sort((a,b)=>a[0]-b[0]);const out=[];
+ for(const x of iv){const l=out[out.length-1];if(l&&x[0]<=l[1])l[1]=Math.max(l[1],x[1]);else out.push([x[0],x[1]])}
+ return out}
+function fmtT(m){m=((m%1440)+1440)%1440;if(m===0)return'midnight';const h=Math.floor(m/60),mm=m%60;return(h%12||12)+(mm?':'+String(mm).padStart(2,'0'):'')+(h<12?' AM':' PM')}
+function closeLbl(t){const day=Math.floor(t/1440),m=t-day*1440;
+ if(m===0)return day===1?'midnight':DOW[(NOW.dow+day-1)%7]+' midnight';
+ if(day===0||(day===1&&m<=360))return fmtT(m);
+ return DOW[(NOW.dow+day)%7]+' '+fmtT(m)}
+function openLbl(t){const day=Math.floor(t/1440),m=t-day*1440;return day===0?fmtT(m):day===1?'tomorrow '+fmtT(m):DOW[(NOW.dow+day)%7]+' '+fmtT(m)}
+function hstat(r){
+ if(!r.h)return{k:'unk',t:'Hours not listed'};
+ const iv=timeline(r),n=NOW.min,cur=iv.find(x=>x[0]<=n&&n<x[1]);
+ if(cur){if(cur[1]>=7*1440)return{k:'open',t:'Open 24 hours'};return cur[1]-n<=30?{k:'soon',t:'Closes soon · '+closeLbl(cur[1])}:{k:'open',t:'Open · until '+closeLbl(cur[1])}}
+ const nx=iv.find(x=>x[0]>n);return nx?{k:'closed',t:'Closed · opens '+openLbl(nx[0])}:{k:'closed',t:'Closed all week'}}
+function todayTxt(r){
+ if(!r.h)return'No hours on Google';const iv=dayIv(r,0);
+ if(!iv.length)return'Today: closed';if(iv.length===1&&iv[0][0]===0&&iv[0][1]===1440)return'Today: open 24 hours';
+ return'Today: '+iv.map(([s,e])=>fmtT(s)+' to '+fmtT(e)).join(', ')}
+function paintH(el){const r=D[+el.dataset.hi];el.className='tag hrs h-'+r._hs.k;el.textContent=el.dataset.alt?todayTxt(r):r._hs.t;el.setAttribute('aria-label',r._hs.t+'. '+todayTxt(r))}
+function stamp(){NOW=klNow();D.forEach(r=>r._hs=hstat(r))}
+function pass(r){
+ if(S.of==='open'&&!(r._hs.k==='open'||r._hs.k==='soon'))return false;
+ if(S.of==='closed'&&r._hs.k!=='closed')return false;
+ if(S.q){const t=(r.n+' '+r.t+' '+r.a).toLowerCase();if(!t.includes(S.q))return false}
+ if(S.mf==='yes'&&r.m!=='yes')return false;
+ if(S.mf==='nopork'&&r.m==='no')return false;
+ if(S.pf!=='all'){if(r.p!=='yes')return false;if(S.pf!=='yes'&&!(r.pr||[]).includes(S.pf))return false}
+ if(S.af&&r.a!==S.af)return false;
+ if(S.c>=0&&r.c!==S.c)return false;
+ if(S.tf){const v=r[S.m][1];if(v==null||v>S.tf)return false}
+ return true}
+const key=r=>{const v=r[S.m];return v[1]==null?1e9:v[1]*1000+(v[0]||0)};
+function card(r){
+ const mode=k=>`<div class="mode${k===S.m?' on':''}">${ICON[k]} <b>${fmtMin(r[k][1])}</b><span>${fmtKm(r[k][0])}</span></div>`;
+ const PK={dogs:'Dogs OK',pets:'Pets OK','dogs and cats':'Dogs and cats OK',cats:'Cats OK'};
+ const PR={leash:'Leashed',carry:'Carrier, bag or stroller',free:'Off leash OK',outdoor:'Outdoor seating',indoor:'Inside OK',set:'Set areas and days'};
+ let pet=r.p==='yes'?`<span class="tag t-pet">${PK[r.pk]||'Pets OK'}</span>`+(r.pr||[]).map(x=>`<span class="tag t-petr">${PR[x]}</span>`).join(''):r.p==='no'?'<span class="tag t-no">No pets</span>':'';
+ const pline=r.pt?`<p class="note pet-note">${esc(r.pt)}${r.ps?` <span class="src">(${esc(r.ps)})</span>`:''}</p>`:'';
+ return `<article class="card" id="p${r.i}"><div><h3>${esc(r.n)}</h3><div class="sub">${esc(r.t)} · ${esc(r.a)}</div></div><div class="modes">${mode('w')}${mode('b')}${mode('d')}</div><div class="tags"><button type="button" class="tag hrs h-${r._hs.k}" data-hi="${r.i}" aria-label="${esc(r._hs.t+'. '+todayTxt(r))}">${esc(r._hs.t)}</button><span class="tag mus t-${r.m}">${MUS[r.m]}</span>${pet}</div>${r.no?`<p class="note">${esc(r.no)}</p>`:''}${pline}<div class="links"><a href="${gmaps(r)}" target="_blank" rel="noopener">Photos and info</a><a href="${gdir(r)}" target="_blank" rel="noopener">Directions</a></div></article>`}
+function render(){
+ stamp();
+ const list=D.filter(pass).sort((a,b)=>key(a)-key(b));
+ $('grid').innerHTML=list.map(card).join('');
+ $('empty').hidden=list.length>0;
+ $('count').textContent=list.length+' of '+D.length+' places, sorted by '+({w:'walking',b:'cycling',d:'driving'}[S.m])+' time';
+ const on=new Set(list.map(r=>r.i));
+ document.querySelectorAll('.dot').forEach(c=>c.classList.toggle('off',!on.has(+c.dataset.i)));
+ try{localStorage.setItem('kamiFilters',JSON.stringify(S))}catch(e){}
+}
+const svg=$('rings');
+function paintDots(){
+ const dots=[...svg.querySelectorAll('.dot')],n={open:0,soon:0,closed:0,unk:0};
+ dots.sort((a,b)=>RANK[D[+a.dataset.i]._hs.k]-RANK[D[+b.dataset.i]._hs.k]);
+ for(const c of dots){const r=D[+c.dataset.i];c.setAttribute('fill',DOT[r._hs.k]);c.firstChild.textContent=r.n+', '+fmtMin(r[S.m][1])+', '+r._hs.t;svg.appendChild(c)}
+ D.forEach(r=>n[r._hs.k]++);
+ const k=$('kami');if(k)svg.appendChild(k);
+ $('lOpen').textContent=n.open;$('lSoon').textContent=n.soon;$('lClosed').textContent=n.closed;$('lUnk').textContent=n.unk;
+ $('lTime').textContent='as of '+fmtT(NOW.min).replace('midnight','12 AM')+' KL time';
+}
+function draw(){
+ const W=svg.clientWidth,H=svg.clientHeight;if(!W||!D.length)return;
+ const cx=W/2,cy=H/2,R=Math.min(W,H)/2-14,maxk=Math.max(...D.map(r=>r[S.m][0]||0)),sc=k=>R*Math.sqrt(k/maxk);
+ const rings=[0.5,1,2,5,10].filter(k=>k<maxk);
+ let h=rings.map(k=>`<circle class="ring" cx="${cx}" cy="${cy}" r="${sc(k)}"/><text class="ringt" x="${cx+4}" y="${cy-sc(k)-3}">${k} km</text>`).join('');
+ h+=`<text class="ringt" x="${cx}" y="12" text-anchor="middle">N</text>`;
+ h+=D.map(r=>{const k=r[S.m][0];if(k==null)return'';const a=(r.br-90)*Math.PI/180,x=cx+sc(k)*Math.cos(a),y=cy+sc(k)*Math.sin(a);return `<circle class="dot" data-i="${r.i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${W<420?3.2:4}"><title></title></circle>`}).join('');
+ h+=`<circle id="kami" cx="${cx}" cy="${cy}" r="7" fill="#fff" stroke="#ff5a3c" stroke-width="3"/>`;
+ svg.innerHTML=h;render();paintDots();
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+svg.addEventListener('click',e=>{const c=e.target.closest('.dot');if(!c)return;let el=$('p'+c.dataset.i);
+ if(!el){Object.assign(S,{q:'',mf:'all',pf:'all',of:'all',tf:0,af:'',c:-1});syncControls();render();el=$('p'+c.dataset.i)}
+ if(el){el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1800)}});
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{S.m=b.dataset.m;syncControls();draw()}));
+$('q').addEventListener('input',e=>{S.q=e.target.value.trim().toLowerCase();render()});
+[['mf','mf'],['pf','pf'],['of','of'],['af','af']].forEach(([id,k])=>$(id).addEventListener('change',e=>{S[k]=e.target.value;render()}));
+$('tf').addEventListener('change',e=>{S.tf=+e.target.value;render()});
+function syncControls(){
+ document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.m));
+ $('q').value=S.q;$('mf').value=S.mf;$('pf').value=S.pf;$('of').value=S.of;$('tf').value=S.tf;$('af').value=S.af;
+ document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',+c.dataset.c===S.c));
+}
+function buildChips(){
+ const counts=CATS.map((_,i)=>D.filter(r=>r.c===i).length);
+ $('chips').innerHTML=`<button class="chip" data-c="-1" aria-pressed="true">All ${D.length}</button>`+CATS.map((c,i)=>`<button class="chip" data-c="${i}" aria-pressed="false">${c} ${counts[i]}</button>`).join('');
+ $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S.c=+b.dataset.c;syncControls();render()});
+ const areas=[...new Map(D.map(r=>[r.a,r.o])).entries()].sort((a,b)=>a[1]-b[1]);
+ $('af').innerHTML='<option value="">All areas</option>'+areas.map(([a])=>`<option>${esc(a)}</option>`).join('');
+}
+fetch('data.json').then(r=>r.json()).then(d=>{
+ D=d.map((r,i)=>Object.assign(r,{i}));
+ $('fTotal').textContent=D.length;
+ $('fWalk').textContent=D.filter(r=>r.w[1]!=null&&r.w[1]<=10).length;
+ $('fYes').textContent=D.filter(r=>r.m==='yes'&&(r.c===2||r.c===1)).length;
+ buildChips();
+ try{const s=JSON.parse(localStorage.getItem('kamiFilters')||'null');if(s)Object.assign(S,s)}catch(e){}
+ syncControls();draw();render();
+ $('grid').addEventListener('click',e=>{const b=e.target.closest('.hrs');if(!b)return;if(b.dataset.alt)delete b.dataset.alt;else b.dataset.alt='1';paintH(b)});
+ setInterval(()=>{const m=klNow();if(NOW&&m.min===NOW.min&&m.date===NOW.date)return;
+  if(S.of!=='all'){render();paintDots();return}
+  stamp();document.querySelectorAll('[data-hi]').forEach(paintH);paintDots()},15000);
+}).catch(()=>{$('count').textContent='The place list could not load. Reload the page.'});
+}
+</script>
+</body>
+</html>
